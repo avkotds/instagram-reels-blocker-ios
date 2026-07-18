@@ -41,7 +41,7 @@ function assertUpdateMetadata() {
   const version = metadataValue(scriptMetadata, "version");
   const updateUrl = metadataValue(scriptMetadata, "updateURL");
   const downloadUrl = metadataValue(scriptMetadata, "downloadURL");
-  assert.equal(version, "1.3.0", "version is bumped beyond installed 1.2.0");
+  assert.equal(version, "1.3.1", "version is bumped beyond installed 1.3.0");
   assert.equal(updateUrl, expectedUpdateUrl, "@updateURL uses the stable main-branch metadata URL");
   assert.equal(downloadUrl, expectedDownloadUrl, "@downloadURL uses the stable main-branch script URL");
   assert.equal(new URL(updateUrl).pathname.endsWith(".meta.js"), true, "@updateURL path ends in .meta.js");
@@ -67,6 +67,15 @@ class Element {
     child.ownerDocument = this.ownerDocument;
     this.children.push(child);
     return child;
+  }
+
+  remove() {
+    if (!this.parentElement) {
+      return;
+    }
+
+    this.parentElement.children = this.parentElement.children.filter((child) => child !== this);
+    this.parentElement = null;
   }
 
   setAttribute(name, value) {
@@ -375,6 +384,133 @@ function runFixture() {
   assert.equal(isBottomNavigationControl(desktopProfile), false, "desktop Profile gets no mobile layout slot");
 }
 
+function runCurrentMobileStructureFixture() {
+  const document = new Document();
+  const outsideExplore = document.body.appendChild(makeAnchor("/explore/", "Open Explore content"));
+  const searchInput = document.body.appendChild(new Element("input", { type: "search", "aria-label": "Search" }));
+
+  function appendControl(container, href, label = "") {
+    const slot = container.appendChild(new Element("div"));
+    const wrapper = slot.appendChild(new Element("div"));
+    const attributes = label ? { href, "aria-label": label } : { href };
+    const anchor = wrapper.appendChild(new Element("a", attributes, label));
+    return { slot, anchor };
+  }
+
+  function makeCurrentBottomNavigation(attributes = {}) {
+    const container = document.body.appendChild(new Element("div", attributes));
+    const home = appendControl(container, "/");
+    const explore = appendControl(container, "/explore/");
+    const direct = appendControl(container, "/direct/");
+    const profile = appendControl(container, "/fixture-profile/");
+    return { container, home, explore, direct, profile };
+  }
+
+  const current = makeCurrentBottomNavigation();
+  const timers = [];
+  const animationFrames = [];
+  const context = {
+    document,
+    window: {
+      innerHeight: 800,
+      location: {
+        href: "https://www.instagram.com/",
+        hostname: "www.instagram.com"
+      },
+      history: {
+        pushState() {},
+        replaceState() {}
+      },
+      requestAnimationFrame(callback) {
+        animationFrames.push(callback);
+        return animationFrames.length;
+      },
+      setTimeout(callback) {
+        timers.push(callback);
+        return timers.length;
+      },
+      addEventListener() {},
+      matchMedia() {
+        return { matches: true };
+      }
+    },
+    URL,
+    MutationObserver: class MutationObserver {
+      constructor(callback) {
+        this.callback = callback;
+        context.__observer = this;
+      }
+
+      observe() {}
+    }
+  };
+  context.globalThis = context;
+
+  function drainScheduledScans() {
+    while (animationFrames.length) {
+      animationFrames.shift()();
+    }
+    while (timers.length) {
+      timers.shift()();
+    }
+  }
+
+  vm.runInNewContext(source, context, { filename: scriptPath });
+
+  assert.equal(isHidden(current.explore.slot), true,
+    "unlabelled Explore slot is hidden after route-structure verification");
+  assert.equal(isBottomNavigation(current.container), true,
+    "plain structural container is accepted as the mobile bottom navigation");
+  assert.equal(isBottomNavigationControl(current.home.slot), true,
+    "structural Home slot gets equal layout");
+  assert.equal(isBottomNavigationControl(current.direct.slot), true,
+    "structural Direct slot gets equal layout");
+  assert.equal(isBottomNavigationControl(current.profile.slot), true,
+    "unlabelled profile route slot gets equal layout");
+  assert.equal(isBottomNavigationLink(current.home.anchor), true,
+    "nested Home tap target fills its slot");
+  assert.equal(isBottomNavigationLink(current.direct.anchor), true,
+    "nested Direct tap target fills its slot");
+  assert.equal(isBottomNavigationLink(current.profile.anchor), true,
+    "nested Profile tap target fills its slot");
+  assert.equal(isHidden(outsideExplore), false,
+    "non-bottom exact /explore link remains visible");
+  assert.equal(isHidden(searchInput), false, "search input remains visible in current mobile fixture");
+
+  current.container.remove();
+  const contentControls = makeCurrentBottomNavigation();
+  contentControls.container.getBoundingClientRect = () => ({
+    top: 100,
+    bottom: 160,
+    width: 390,
+    height: 60
+  });
+  const replacement = makeCurrentBottomNavigation({ role: "navigation" });
+  replacement.container.getBoundingClientRect = () => ({
+    top: 740,
+    bottom: 800,
+    width: 390,
+    height: 60
+  });
+  context.__observer.callback();
+  drainScheduledScans();
+
+  assert.equal(isBottomNavigation(contentControls.container), false,
+    "same route structure away from the viewport bottom is rejected");
+  assert.equal(isHidden(contentControls.explore.slot), false,
+    "non-bottom structural Explore slot remains visible");
+  assert.equal(isHidden(replacement.explore.slot), true,
+    "replacement unlabelled Explore slot is hidden after a DOM mutation");
+  assert.equal(isBottomNavigation(replacement.container), true,
+    "replacement role=navigation bottom bar gets layout");
+  assert.equal(isBottomNavigationControl(replacement.home.slot), true,
+    "replacement Home gets an equal layout slot");
+  assert.equal(isBottomNavigationControl(replacement.direct.slot), true,
+    "replacement Direct gets an equal layout slot");
+  assert.equal(isBottomNavigationControl(replacement.profile.slot), true,
+    "replacement Profile gets an equal layout slot");
+}
+
 function assertNoBannedCapabilities() {
   const bannedPatterns = [
     /fetch\s*\(/,
@@ -401,4 +537,5 @@ assertNoBannedCapabilities();
 assertUpdateMetadata();
 assert.match(source, /grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
 runFixture();
+runCurrentMobileStructureFixture();
 console.log("userscript fixture tests passed");

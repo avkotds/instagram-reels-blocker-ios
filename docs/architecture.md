@@ -26,7 +26,9 @@ The script hides Reels anchors only when both conditions are true:
 
 Direct Reel links such as `/reel/<id>/` and `/reels/<id>/` do not match the dedicated `/reels` route and remain visible.
 
-Search/Explore anchors must meet stricter conditions: their route resolves exactly to `/explore`, their accessible name/title/text is exactly `Search` or `Explore`, and they are in a navigation context. Search inputs, search results, and direct `/explore/...` content links remain visible.
+On mobile, Search/Explore does not depend on its accessible label. The script first verifies a nearest common container with separate exact-route slots for Home (`/`), Explore (`/explore`), and Messages/Direct (`/direct` or `/direct/inbox`), plus one same-origin profile route slot. The verified container must be outside `header` and `aside`, have exactly the expected four slots or five when a dedicated `/reels` slot is present, and sit at the bottom of the mobile viewport when layout geometry is available. Only then is the exact Explore slot hidden. This also supports structural `div` containers without requiring a `nav`, `role=navigation`, or Reels control.
+
+Accessible-name matching remains a conservative fallback for dedicated Search/Explore links in other navigation contexts. Search inputs, search results, and direct `/explore/...` content links outside the verified bottom bar remain visible.
 
 ## Dynamic Updates
 
@@ -36,7 +38,7 @@ The observer ignores the script's own marker attribute, so marking and unmarking
 
 ## Mobile Bottom Navigation Layout
 
-Only on a mobile viewport, the script finds a `nav` or `role=navigation` container outside `header` and `aside` that contains the classified Reels, Search/Explore, Home, Messages/Direct, and Profile controls. After hiding Reels and Search/Explore, it marks the Home, Messages/Direct, and Profile slots and applies a three-column grid. This leaves the hidden slots out of layout while preserving control order and full-width tap targets. Top navigation, sidebars, post action rows, content links, and desktop layouts are not marked.
+Only on a mobile viewport, the script uses the verified route structure and nearest common container described above. It does not require Reels to exist or remain visible. After hiding the exact Explore slot and any exact dedicated Reels slot in that container, it marks Home, Messages/Direct, and Profile and applies a three-column grid. This leaves hidden slots out of layout while preserving control order and full-width nested tap targets. Top navigation, sidebars, post action rows, content links, non-bottom route groups, and desktop layouts are not marked.
 
 ## Data And Network Policy
 

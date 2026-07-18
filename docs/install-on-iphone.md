@@ -17,6 +17,10 @@ The script only matches `https://instagram.com/*` and `https://www.instagram.com
 
 The first remotely updateable release requires the one-time manual reinstall above. After that, Userscripts periodically checks the script's stable `.meta.js` URL. When it finds a higher version, the update appears in the extension's Available Updates view; approve or apply it there if prompted. This does not guarantee silent background replacement.
 
+### Force The 1.3.1 Compatibility Update
+
+If Userscripts still shows version 1.3.0, open the raw `.user.js` install URL from step 1 in iPhone Safari, accept the replacement prompt, confirm version 1.3.1 in Userscripts, then fully refresh Instagram. This one-time replacement bypasses update-check timing while preserving the same script identity and stable update URLs.
+
 ## Acceptance Check
 
 1. In iPhone Safari, open Instagram home.

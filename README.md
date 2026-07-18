@@ -17,7 +17,7 @@ Follow `docs/install-on-iphone.md`.
 
 - Matches only `https://instagram.com/*` and `https://www.instagram.com/*`.
 - Hides the dedicated navigation controls that route to `/reels/` and `/explore/`.
-- On mobile, redistributes the remaining semantic Home, Messages/Direct, and Profile controls evenly across the bottom navigation row.
+- On mobile, verifies the bottom bar from exact Home, Explore, and Direct routes plus the profile slot, then redistributes Home, Messages/Direct, and Profile evenly across the row.
 - Reapplies after Instagram single-page-app history changes, rerenders, and client-side DOM updates.
 - Preserves direct Reel pages and links such as `/reel/<id>/` and `/reels/<id>/`, plus direct `/explore/...` content links outside navigation.
 - Does not collect, transmit, log, store, or sync browsing data.
