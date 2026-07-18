@@ -5,7 +5,9 @@ const vm = require("node:vm");
 
 const repoRoot = path.resolve(__dirname, "..");
 const scriptPath = path.join(repoRoot, "userscripts", "instagram-hide-reels-nav.user.js");
+const metadataPath = path.join(repoRoot, "userscripts", "instagram-hide-reels-nav.meta.js");
 const source = fs.readFileSync(scriptPath, "utf8");
+const metadataSource = fs.readFileSync(metadataPath, "utf8");
 const markerAttribute = "data-instagram-nav-entry-hidden";
 const bottomNavigationAttribute = "data-instagram-mobile-bottom-nav";
 const bottomNavigationControlAttribute = "data-instagram-mobile-bottom-nav-control";
@@ -14,6 +16,37 @@ const bottomNavigationLinkAttribute = "data-instagram-mobile-bottom-nav-link";
 assert.match(source, /@match\s+https:\/\/instagram\.com\/\*/);
 assert.match(source, /@match\s+https:\/\/www\.instagram\.com\/\*/);
 assert.doesNotMatch(source, /@match\s+https?:\/\/\*\./);
+
+const expectedUpdateUrl = "https://raw.githubusercontent.com/avkotds/instagram-reels-blocker-ios/main/userscripts/instagram-hide-reels-nav.meta.js";
+const expectedDownloadUrl = "https://raw.githubusercontent.com/avkotds/instagram-reels-blocker-ios/main/userscripts/instagram-hide-reels-nav.user.js";
+
+function extractMetadataBlock(content) {
+  const match = content.match(/\/\/ ==UserScript==[\s\S]*?\/\/ ==\/UserScript==/);
+  assert.ok(match, "userscript metadata block is present");
+  return match[0];
+}
+
+function metadataValue(block, key) {
+  const match = block.match(new RegExp(`^// @${key}\\s+(.+)$`, "m"));
+  assert.ok(match, `@${key} is present`);
+  return match[1].trim();
+}
+
+function assertUpdateMetadata() {
+  const scriptMetadata = extractMetadataBlock(source);
+  const updateMetadata = extractMetadataBlock(metadataSource);
+  assert.equal(metadataSource.trim(), updateMetadata, ".meta.js contains metadata only");
+  assert.equal(updateMetadata, scriptMetadata, ".meta.js and .user.js metadata blocks are identical");
+
+  const version = metadataValue(scriptMetadata, "version");
+  const updateUrl = metadataValue(scriptMetadata, "updateURL");
+  const downloadUrl = metadataValue(scriptMetadata, "downloadURL");
+  assert.equal(version, "1.3.0", "version is bumped beyond installed 1.2.0");
+  assert.equal(updateUrl, expectedUpdateUrl, "@updateURL uses the stable main-branch metadata URL");
+  assert.equal(downloadUrl, expectedDownloadUrl, "@downloadURL uses the stable main-branch script URL");
+  assert.equal(new URL(updateUrl).pathname.endsWith(".meta.js"), true, "@updateURL path ends in .meta.js");
+  assert.equal(new URL(downloadUrl).pathname.endsWith(".user.js"), true, "@downloadURL path ends in .user.js");
+}
 
 class Element {
   constructor(tagName, attributes = {}, textContent = "") {
@@ -365,6 +398,7 @@ function assertNoBannedCapabilities() {
 }
 
 assertNoBannedCapabilities();
+assertUpdateMetadata();
 assert.match(source, /grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
 runFixture();
 console.log("userscript fixture tests passed");

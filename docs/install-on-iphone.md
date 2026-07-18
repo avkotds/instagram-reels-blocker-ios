@@ -4,14 +4,18 @@ Use this with the App Store Userscripts Safari extension that is already install
 
 ## Install
 
-1. Open `userscripts/instagram-hide-reels-nav.user.js` on the iPhone.
-2. Share or open the file into Userscripts.
+1. In iPhone Safari, open `https://raw.githubusercontent.com/avkotds/instagram-reels-blocker-ios/main/userscripts/instagram-hide-reels-nav.user.js`.
+2. Open the Userscripts extension popup and accept the install or replacement prompt for `Instagram Hide Reels Navigation`.
 3. In Userscripts, confirm the script is enabled.
 4. Open iOS Settings -> Safari -> Extensions -> Userscripts.
 5. Allow Userscripts on `instagram.com`.
 6. Open `https://www.instagram.com/` in Safari and refresh the page.
 
 The script only matches `https://instagram.com/*` and `https://www.instagram.com/*`. It does not run on other sites.
+
+## Updates
+
+The first remotely updateable release requires the one-time manual reinstall above. After that, Userscripts periodically checks the script's stable `.meta.js` URL. When it finds a higher version, the update appears in the extension's Available Updates view; approve or apply it there if prompted. This does not guarantee silent background replacement.
 
 ## Acceptance Check
 

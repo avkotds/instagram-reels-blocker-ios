@@ -7,6 +7,7 @@ The active product is a single installable userscript that runs only on Instagra
 ## Active Artifact
 
 - `userscripts/instagram-hide-reels-nav.user.js`
+- `userscripts/instagram-hide-reels-nav.meta.js` supplies the matching remote-update metadata.
 
 ## Install
 
@@ -35,6 +36,7 @@ Run from the repository root:
 
 ```powershell
 node --check userscripts/instagram-hide-reels-nav.user.js
+node --check userscripts/instagram-hide-reels-nav.meta.js
 node Tests/userscript-fixture.test.js
 Select-String -Path userscripts/instagram-hide-reels-nav.user.js -Pattern 'fetch\\(|XMLHttpRequest|sendBeacon|import\\(|@require|@connect|localStorage|sessionStorage|indexedDB|document\\.cookie|chrome\\.storage|browser\\.storage|console\\.'
 ```
