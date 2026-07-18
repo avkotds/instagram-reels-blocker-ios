@@ -16,6 +16,16 @@ DerivedData/
 *.ipa
 AuthKey_*.p8
 ExportOptions.plist
+*.pem
+*.key
+*.pfx
+*.p7b
+*.p7c
+*.jks
+*.keystore
+*.kdbx
+id_rsa*
+id_ed25519*
 
 # Local secrets and environment
 .env
@@ -25,6 +35,10 @@ secrets/
 credentials/
 profiles/
 certificates/
+.aws/
+.netrc
+.npmrc
+.pypirc
 fastlane/.env
 fastlane/Appfile
 fastlane/Matchfile

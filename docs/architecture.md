@@ -1,83 +1,50 @@
 # Architecture
 
-## Source Boundary
+## Active Product
 
-The repository contains durable source, target contracts, and shared Swift policy code. The Xcode project must be created on macOS because target capabilities, entitlements, signing, and extension wiring are Xcode-owned.
+The active product is a single Userscripts-compatible userscript:
 
-## Components
+- `userscripts/instagram-hide-reels-nav.user.js`
 
-### ReelsBlockerCore
+It is installed into the App Store Userscripts Safari extension on iPhone. There is no build step, server, package manager, native app, or cloud dependency.
 
-Swift package for schedule and policy logic:
+## Runtime Scope
 
-- Weekly windows.
-- Active-window evaluation.
-- Policy flags for native shielding, Safari Reels nav hiding, and direct Reel link preservation.
+The userscript metadata limits execution to:
 
-### ReelsBlockerApp
+- `https://instagram.com/*`
+- `https://www.instagram.com/*`
 
-SwiftUI app target:
+The script also checks `window.location.hostname` at runtime and exits unless the host is exactly `instagram.com` or `www.instagram.com`.
 
-- FamilyControls authorization.
-- Instagram app token selection.
-- Weekly schedule editor.
-- DeviceActivity schedule registration.
-- App group storage for schedule/policy state.
-- Setup and readiness UI.
+## Selector Strategy
 
-### ReelsBlockerDeviceActivityMonitor
+The script hides Reels anchors only when both conditions are true:
 
-Device Activity Monitor extension:
+- The anchor route resolves to the dedicated Reels browsing path `/reels`.
+- The anchor is in a navigation context or has an accessible name/title/text of `Reels`.
 
-- Starts shielding when a scheduled interval begins.
-- Clears shielding when a scheduled interval ends.
-- Reads only app-group policy state.
+Direct Reel links such as `/reel/<id>/` and `/reels/<id>/` do not match the dedicated `/reels` route and remain visible.
 
-### ReelsBlockerShieldConfiguration
+Search/Explore anchors must meet stricter conditions: their route resolves exactly to `/explore`, their accessible name/title/text is exactly `Search` or `Explore`, and they are in a navigation context. Search inputs, search results, and direct `/explore/...` content links remain visible.
 
-ManagedSettingsUI extension:
+## Dynamic Updates
 
-- Provides shield copy and optional actions supported by Apple.
-- Does not try to redirect into app-specific bypass flows unless supported by the framework.
+Instagram is a single-page app, so the script watches DOM changes with one `MutationObserver`, patches `history.pushState` and `history.replaceState`, and listens for `popstate`. Scans are coalesced into one `requestAnimationFrame` pass, with a short timeout fallback.
 
-### ReelsBlockerSafariExtension
+The observer ignores the script's own marker attribute, so marking and unmarking hidden targets does not create observer churn. The CSS is injected locally by the userscript and hides marked elements with a single attribute selector.
 
-Safari Web Extension:
+## Mobile Bottom Navigation Layout
 
-- Runs on `instagram.com` and `www.instagram.com`.
-- Hides only the dedicated Reels navigation link when native state says the schedule is active.
-- Leaves direct Reel URLs untouched.
+Only on a mobile viewport, the script finds a `nav` or `role=navigation` container outside `header` and `aside` that contains the classified Reels, Search/Explore, Home, Messages/Direct, and Profile controls. After hiding Reels and Search/Explore, it marks the Home, Messages/Direct, and Profile slots and applies a three-column grid. This leaves the hidden slots out of layout while preserving control order and full-width tap targets. Top navigation, sidebars, post action rows, content links, and desktop layouts are not marked.
 
-## Entitlements And Identifiers
+## Data And Network Policy
 
-Final identifiers are assigned in Xcode/macOS lane:
+The userscript:
 
-- App bundle ID: `com.avkot.reelsblocker`
-- Device Activity Monitor extension: `com.avkot.reelsblocker.device-activity-monitor`
-- Shield Configuration extension: `com.avkot.reelsblocker.shield-configuration`
-- Safari Web Extension: `com.avkot.reelsblocker.safari-extension`
-- App group: `group.com.avkot.reelsblocker`
-
-Required capabilities:
-
-- Family Controls entitlement on the app and Screen Time extensions as required by Apple.
-- App Groups for sharing schedule/policy state.
-- Safari Web Extension capability for the Safari target.
-
-## Data Policy
-
-Local-only by default:
-
-- Weekly schedule.
-- Selected application token references.
-- Active/inactive state for Safari extension.
-- Setup status.
-
-Do not add analytics, cloud sync, crash upload, or remote config without a separate privacy review.
-
-## External Documentation Checked
-
-- Apple Family Controls documentation.
-- Apple Family Controls entitlement request documentation.
-- Apple Device Activity documentation.
-- Apple Safari Web Extensions documentation.
+- Does not collect browsing data.
+- Does not read cookies.
+- Does not use storage.
+- Does not make network requests.
+- Does not load remote code.
+- Does not use extension APIs or special grants.

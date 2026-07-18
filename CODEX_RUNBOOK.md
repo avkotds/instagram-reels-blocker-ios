@@ -2,15 +2,13 @@
 
 ## Current Phase
 
-Bootstrap and environment readiness only. Do not allocate paid AWS resources, do not enroll Apple Developer Program on Artem's behalf, and do not create signing assets in this phase.
+Zero-cost Userscripts implementation. Do not allocate paid resources or reopen the native iOS lane unless Artem explicitly asks.
 
 ## Work Mode
 
-- Initial bootstrap: work directly on `main` until the first clean push.
-- After bootstrap: create a branch or worktree for every change.
-- Use Windows for source control and documentation.
-- Use AWS EC2 Mac for Xcode, iOS builds, signing, Simulator/device validation, archives, and TestFlight.
-- Do not use `codex-vps` for iOS builds.
+- Use a short-lived branch for code or doc changes.
+- Work locally on Windows for source edits, GitHub PRs, and static validation.
+- Do not use AWS, Xcode, TestFlight, Apple Developer enrollment, `codex-vps`, package installs, or paid infrastructure for the active product.
 
 ## Read First
 
@@ -18,44 +16,37 @@ Bootstrap and environment readiness only. Do not allocate paid AWS resources, do
 2. `README.md`
 3. `docs/product-contract.md`
 4. `docs/architecture.md`
-5. `docs/environment-readiness.md`
+5. `docs/install-on-iphone.md`
 
-## Bootstrap Readiness Checks
+## Validation
 
-Run these from Windows. They must not print secrets:
+Run these from Windows:
 
 ```powershell
-git --version
-gh auth status
-gh repo view avkotds/instagram-reels-blocker-ios --json nameWithOwner,visibility,defaultBranchRef,url
-aws --version
-aws sts get-caller-identity
-aws configure get region
-aws service-quotas list-service-quotas --service-code ec2 --query "Quotas[?contains(QuotaName, 'mac') || contains(QuotaName, 'Mac')].[QuotaName,Value,QuotaCode]" --output table
-ssh -V
+node --check userscripts/instagram-hide-reels-nav.user.js
+node --check userscripts/instagram-hide-reels-nav.meta.js
+node Tests/userscript-fixture.test.js
+Select-String -Path userscripts/instagram-hide-reels-nav.user.js -Pattern 'fetch\\(|XMLHttpRequest|sendBeacon|import\\(|@require|@connect|localStorage|sessionStorage|indexedDB|document\\.cookie|chrome\\.storage|browser\\.storage|console\\.'
 ```
 
-If `aws sts get-caller-identity` succeeds, report only account/user/ARN shape when needed. Never print access keys or session tokens.
+The security/scope scan should return no matches.
 
-## Mac Execution Lane
+The fixture test also verifies that the `.meta.js` and `.user.js` metadata blocks are identical and use the stable raw `main` URLs. Before merging a metadata change, verify both raw URLs are anonymously reachable with HTTP 200.
 
-Start this only after Artem confirms:
+## Remote Updates
 
-- Paid Apple Developer Program enrollment is active.
-- Family Controls distribution entitlement request is approved or ready to test in development mode.
-- AWS account has EC2 Mac Dedicated Host quota and budget approval.
-- Required macOS/Xcode version is chosen.
+- The installed script checks the stable `main` metadata URL through Userscripts' update mechanism.
+- A one-time manual reinstall from the raw `.user.js` URL is required to add the update metadata to an existing installation.
+- Userscripts periodically checks installed scripts and shows available updates. Artem may still need to approve or apply an update in the extension UI; do not promise silent replacement.
+- Keep the `.meta.js` and `.user.js` metadata blocks identical and increment `@version` for every remotely delivered update.
 
-Mac lane acceptance:
+## On-Device Acceptance
 
-- Clone the private GitHub repo on EC2 Mac.
-- Create the Xcode project from the documented target layout.
-- Add capabilities and entitlements in Xcode, not by hand on Windows.
-- Run unit tests for `ReelsBlockerCore`.
-- Validate Simulator behavior where available.
-- Archive and upload to TestFlight.
-- Install on Artem's physical iPhone and verify the product contract.
+On Artem's iPhone:
 
-## Blocker Log
-
-Keep exact blockers in `docs/environment-readiness.md`. Do not bury account, entitlement, quota, or credential blockers only in chat.
+- Userscripts extension is installed and enabled for Safari.
+- The script is enabled for Instagram.
+- `https://www.instagram.com/` loads normally in Safari.
+- The dedicated Reels and Search/Explore navigation entries are hidden after initial load and after SPA navigation/rerenders.
+- On mobile, Home, Messages/Direct, and Profile are evenly distributed across the remaining bottom-navigation row.
+- Direct Reel URLs such as `https://www.instagram.com/reel/{id}/` and `https://www.instagram.com/reels/{id}/` still open when visited directly.
