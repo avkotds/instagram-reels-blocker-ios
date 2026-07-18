@@ -11,6 +11,7 @@ Reduce Instagram Reels browsing friction on Artem's iPhone without blocking all 
 - Hide the dedicated Instagram navigation entries that route to the Reels browsing surface at `/reels/` and the Search/Explore surface at `/explore/`.
 - Cover current mobile Safari bottom navigation and desktop equivalents where the Reels or Search/Explore navigation entry is safely identifiable.
 - Preserve direct Reel links and pages such as `/reel/<id>/` and `/reels/<id>/`, plus direct `/explore/...` content links outside navigation.
+- On mobile only, redistribute the remaining semantic Home, Messages/Direct, and Profile bottom-navigation controls evenly across the row after hiding Reels and Search/Explore.
 - Reapply after Instagram dynamic DOM mutations, history changes, and single-page-app rerenders.
 - Avoid unbounded observer loops and visible layout instability.
 - Use conservative selectors based on href and accessible/navigation semantics, not primary `nth-child` positioning.
@@ -29,7 +30,7 @@ Local repository acceptance:
 
 - The installable userscript exists at `userscripts/instagram-hide-reels-nav.user.js`.
 - Syntax validation passes.
-- Fixture tests prove the dedicated `/reels/` and `/explore/` navigation entries are hidden, direct `/reel/<id>/`, `/reels/<id>/`, and outside-navigation `/explore/...` links remain usable, SPA/history-triggered scans run, dynamically inserted navigation is hidden, and unrelated navigation and search inputs remain visible.
+- Fixture tests prove the dedicated `/reels/` and `/explore/` navigation entries are hidden, direct `/reel/<id>/`, `/reels/<id>/`, and outside-navigation `/explore/...` links remain usable, the remaining mobile Home, Messages/Direct, and Profile controls receive equal layout slots, SPA/history-triggered scans run, dynamically replaced navigation gets layout, and unrelated navigation and search inputs remain visible.
 - Static scan finds no network calls, remote imports, telemetry, secrets, storage, or broad non-Instagram matches.
 
 Production acceptance:

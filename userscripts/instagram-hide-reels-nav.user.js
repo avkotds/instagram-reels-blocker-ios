@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Instagram Hide Reels Navigation
 // @namespace    https://github.com/avkotds/instagram-reels-blocker-ios
-// @version      1.1.0
-// @description  Hide Instagram's dedicated Reels and Search/Explore navigation entries while preserving direct links.
+// @version      1.2.0
+// @description  Hide Instagram's Reels and Search/Explore navigation entries and rebalance the mobile bottom navigation.
 // @match        https://instagram.com/*
 // @match        https://www.instagram.com/*
 // @run-at       document-start
@@ -14,6 +14,9 @@
 
   const allowedHosts = new Set(["instagram.com", "www.instagram.com"]);
   const markerAttribute = "data-instagram-nav-entry-hidden";
+  const bottomNavigationAttribute = "data-instagram-mobile-bottom-nav";
+  const bottomNavigationControlAttribute = "data-instagram-mobile-bottom-nav-control";
+  const bottomNavigationLinkAttribute = "data-instagram-mobile-bottom-nav-link";
   const styleId = "instagram-nav-entry-hide-style";
   let scanQueued = false;
 
@@ -62,6 +65,10 @@
     return Boolean(anchor.closest("nav, [role='navigation'], header, aside"));
   }
 
+  function getNavigationContainer(anchor) {
+    return anchor.closest("nav, [role='navigation']");
+  }
+
   function isDedicatedReelsNavigation(anchor) {
     return hasExactPath(anchor.getAttribute("href") || "", "/reels") &&
       (isNavigationContext(anchor) || hasAccessibleName(anchor, /^\s*reels\s*$/i));
@@ -83,6 +90,73 @@
     return tab || anchor;
   }
 
+  function getNavigationSlot(container, anchor) {
+    let slot = anchor;
+    while (slot.parentElement && slot.parentElement !== container) {
+      slot = slot.parentElement;
+    }
+
+    return slot.parentElement === container ? slot : null;
+  }
+
+  function isMobileViewport() {
+    return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767px)").matches;
+  }
+
+  function isHomeNavigation(anchor) {
+    return hasExactPath(anchor.getAttribute("href") || "", "/") &&
+      hasAccessibleName(anchor, /^\s*home\s*$/i);
+  }
+
+  function isDirectNavigation(anchor) {
+    return hasExactPath(anchor.getAttribute("href") || "", "/direct/inbox") &&
+      hasAccessibleName(anchor, /^\s*(messages|direct)\s*$/i);
+  }
+
+  function isProfileNavigation(anchor) {
+    return hasAccessibleName(anchor, /^\s*profile\s*$/i);
+  }
+
+  function getBottomNavigationControls(container) {
+    const controls = {
+      home: null,
+      direct: null,
+      profile: null,
+      reels: null,
+      explore: null
+    };
+
+    for (const anchor of container.querySelectorAll("a[href]")) {
+      if (getNavigationContainer(anchor) !== container) {
+        continue;
+      }
+
+      if (!controls.home && isHomeNavigation(anchor)) {
+        controls.home = anchor;
+      } else if (!controls.direct && isDirectNavigation(anchor)) {
+        controls.direct = anchor;
+      } else if (!controls.profile && isProfileNavigation(anchor)) {
+        controls.profile = anchor;
+      } else if (!controls.reels && isDedicatedReelsNavigation(anchor)) {
+        controls.reels = anchor;
+      } else if (!controls.explore && isDedicatedExploreNavigation(anchor)) {
+        controls.explore = anchor;
+      }
+    }
+
+    return controls;
+  }
+
+  function isMobileBottomNavigation(container, controls) {
+    return Boolean(container &&
+      !container.closest("header, aside") &&
+      controls.home &&
+      controls.direct &&
+      controls.profile &&
+      controls.reels &&
+      controls.explore);
+  }
+
   function ensureStyle() {
     if (document.getElementById(styleId)) {
       return;
@@ -90,7 +164,32 @@
 
     const style = document.createElement("style");
     style.id = styleId;
-    style.textContent = `[${markerAttribute}="true"] { display: none !important; }`;
+    style.textContent = `
+      [${markerAttribute}="true"] { display: none !important; }
+      [${bottomNavigationAttribute}="true"] {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        align-items: stretch !important;
+        justify-items: stretch !important;
+      }
+      [${bottomNavigationAttribute}="true"] > [${bottomNavigationControlAttribute}="true"] {
+        display: flex !important;
+        min-width: 0 !important;
+        width: auto !important;
+        max-width: none !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+      }
+      [${bottomNavigationControlAttribute}="true"][${bottomNavigationLinkAttribute}="true"],
+      [${bottomNavigationControlAttribute}="true"] > [${bottomNavigationLinkAttribute}="true"] {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+    `;
     (document.head || document.documentElement).appendChild(style);
   }
 
@@ -101,9 +200,38 @@
       element.removeAttribute(markerAttribute);
     }
 
+    for (const element of document.querySelectorAll(`[${bottomNavigationAttribute}="true"], [${bottomNavigationControlAttribute}="true"], [${bottomNavigationLinkAttribute}="true"]`)) {
+      element.removeAttribute(bottomNavigationAttribute);
+      element.removeAttribute(bottomNavigationControlAttribute);
+      element.removeAttribute(bottomNavigationLinkAttribute);
+    }
+
     for (const anchor of document.querySelectorAll("a[href]")) {
       if (isDedicatedReelsNavigation(anchor) || isDedicatedExploreNavigation(anchor)) {
         getHideTarget(anchor).setAttribute(markerAttribute, "true");
+      }
+    }
+
+    if (!isMobileViewport()) {
+      return;
+    }
+
+    for (const container of document.querySelectorAll("nav, [role='navigation']")) {
+      const controls = getBottomNavigationControls(container);
+      if (!isMobileBottomNavigation(container, controls)) {
+        continue;
+      }
+
+      const controlSlots = [controls.home, controls.direct, controls.profile]
+        .map((anchor) => ({ anchor, slot: getNavigationSlot(container, anchor) }));
+      if (controlSlots.some(({ slot }) => !slot)) {
+        continue;
+      }
+
+      container.setAttribute(bottomNavigationAttribute, "true");
+      for (const { anchor, slot } of controlSlots) {
+        slot.setAttribute(bottomNavigationControlAttribute, "true");
+        anchor.setAttribute(bottomNavigationLinkAttribute, "true");
       }
     }
   }

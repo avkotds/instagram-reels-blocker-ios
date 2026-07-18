@@ -37,5 +37,6 @@ On Artem's iPhone:
 - Userscripts extension is installed and enabled for Safari.
 - The script is enabled for Instagram.
 - `https://www.instagram.com/` loads normally in Safari.
-- The dedicated Reels navigation entry is hidden after initial load and after SPA navigation/rerenders.
+- The dedicated Reels and Search/Explore navigation entries are hidden after initial load and after SPA navigation/rerenders.
+- On mobile, Home, Messages/Direct, and Profile are evenly distributed across the remaining bottom-navigation row.
 - Direct Reel URLs such as `https://www.instagram.com/reel/{id}/` and `https://www.instagram.com/reels/{id}/` still open when visited directly.

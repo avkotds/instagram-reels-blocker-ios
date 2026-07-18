@@ -34,6 +34,10 @@ Instagram is a single-page app, so the script watches DOM changes with one `Muta
 
 The observer ignores the script's own marker attribute, so marking and unmarking hidden targets does not create observer churn. The CSS is injected locally by the userscript and hides marked elements with a single attribute selector.
 
+## Mobile Bottom Navigation Layout
+
+Only on a mobile viewport, the script finds a `nav` or `role=navigation` container outside `header` and `aside` that contains the classified Reels, Search/Explore, Home, Messages/Direct, and Profile controls. After hiding Reels and Search/Explore, it marks the Home, Messages/Direct, and Profile slots and applies a three-column grid. This leaves the hidden slots out of layout while preserving control order and full-width tap targets. Top navigation, sidebars, post action rows, content links, and desktop layouts are not marked.
+
 ## Data And Network Policy
 
 The userscript:
