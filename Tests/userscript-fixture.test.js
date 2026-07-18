@@ -160,6 +160,7 @@ function runFixture() {
   const search = nav.appendChild(makeAnchor("/explore/", "Search"));
   const directReel = document.body.appendChild(makeAnchor("/reel/abc123/", "Direct Reel"));
   const directPluralReel = document.body.appendChild(makeAnchor("/reels/abc123/", "Direct Reels Link"));
+  const pluralReelInNav = nav.appendChild(makeAnchor("/reels/abc123/", "Reels"));
 
   const timers = [];
   const context = {
@@ -192,6 +193,7 @@ function runFixture() {
   assert.equal(reelsNav.getAttribute("data-instagram-reels-nav-hidden"), "true");
   assert.equal(directReel.getAttribute("data-instagram-reels-nav-hidden"), null);
   assert.equal(directPluralReel.getAttribute("data-instagram-reels-nav-hidden"), null);
+  assert.equal(pluralReelInNav.getAttribute("data-instagram-reels-nav-hidden"), null);
   assert.equal(home.getAttribute("data-instagram-reels-nav-hidden"), null);
   assert.equal(search.getAttribute("data-instagram-reels-nav-hidden"), null);
 
@@ -204,5 +206,28 @@ function runFixture() {
   assert.equal(dynamicReelsNav.getAttribute("data-instagram-reels-nav-hidden"), "true");
 }
 
+function assertNoBannedCapabilities() {
+  const bannedPatterns = [
+    /fetch\s*\(/,
+    /XMLHttpRequest/,
+    /sendBeacon/,
+    /import\s*\(/,
+    /@require/,
+    /@connect/,
+    /localStorage/,
+    /sessionStorage/,
+    /indexedDB/,
+    /document\.cookie/,
+    /chrome\.storage/,
+    /browser\.storage/,
+    /console\./
+  ];
+
+  for (const pattern of bannedPatterns) {
+    assert.equal(pattern.test(source), false, `unexpected userscript capability: ${pattern}`);
+  }
+}
+
+assertNoBannedCapabilities();
 runFixture();
 console.log("userscript fixture tests passed");
