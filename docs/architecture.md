@@ -28,9 +28,9 @@ Direct Reel links such as `/reel/<id>/` and `/reels/<id>/` do not match the dedi
 
 ## Dynamic Updates
 
-Instagram is a single-page app, so the script watches DOM changes with one `MutationObserver`. Scans are debounced with a short timer. Each scan clears previous markers and reapplies only the current valid markers.
+Instagram is a single-page app, so the script watches DOM changes with one `MutationObserver`, patches `history.pushState` and `history.replaceState`, and listens for `popstate`. Scans are coalesced into one `requestAnimationFrame` pass, with a short timeout fallback.
 
-The CSS is injected locally by the userscript and hides marked elements with a single attribute selector.
+The observer ignores the script's own marker attribute, so marking and unmarking hidden targets does not create observer churn. The CSS is injected locally by the userscript and hides marked elements with a single attribute selector.
 
 ## Data And Network Policy
 

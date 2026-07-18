@@ -17,10 +17,12 @@ Last updated: 2026-07-19.
 
 ## Not Required
 
-- AWS CLI, AWS SSO, AWS EC2 Mac quota, or AWS budget approval.
-- Apple Developer Program enrollment.
-- Family Controls entitlement approval.
-- Xcode, TestFlight, signing certificates, provisioning profiles, or macOS build host.
+- Paid Apple Developer Program.
+- Family Controls entitlement.
+- AWS EC2 Mac Dedicated Host.
+- Xcode project.
+- Signing certificates or provisioning profiles.
+- TestFlight.
 
 ## Remaining Acceptance Step
 

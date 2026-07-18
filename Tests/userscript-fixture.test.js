@@ -6,6 +6,11 @@ const vm = require("node:vm");
 const repoRoot = path.resolve(__dirname, "..");
 const scriptPath = path.join(repoRoot, "userscripts", "instagram-hide-reels-nav.user.js");
 const source = fs.readFileSync(scriptPath, "utf8");
+const markerAttribute = "data-instagram-reels-nav-hidden";
+
+assert.match(source, /@match\s+https:\/\/instagram\.com\/\*/);
+assert.match(source, /@match\s+https:\/\/www\.instagram\.com\/\*/);
+assert.doesNotMatch(source, /@match\s+https?:\/\/\*\./);
 
 class Element {
   constructor(tagName, attributes = {}, textContent = "") {
@@ -102,8 +107,8 @@ class Element {
     if (selector === "[role='tab']") {
       return this.getAttribute("role") === "tab";
     }
-    if (selector === "[data-instagram-reels-nav-hidden=\"true\"]") {
-      return this.getAttribute("data-instagram-reels-nav-hidden") === "true";
+    if (selector === `[${markerAttribute}="true"]`) {
+      return this.getAttribute(markerAttribute) === "true";
     }
     return false;
   }
@@ -152,6 +157,10 @@ function makeAnchor(href, label) {
   return new Element("a", { href, "aria-label": label }, label);
 }
 
+function isHidden(element) {
+  return element.getAttribute(markerAttribute) === "true";
+}
+
 function runFixture() {
   const document = new Document();
   const nav = document.body.appendChild(new Element("nav"));
@@ -163,17 +172,29 @@ function runFixture() {
   const pluralReelInNav = nav.appendChild(makeAnchor("/reels/abc123/", "Reels"));
 
   const timers = [];
+  const animationFrames = [];
+  const listeners = new Map();
   const context = {
-    console,
     document,
     window: {
       location: {
         href: "https://www.instagram.com/",
         hostname: "www.instagram.com"
       },
+      history: {
+        pushState() {},
+        replaceState() {}
+      },
+      requestAnimationFrame(callback) {
+        animationFrames.push(callback);
+        return animationFrames.length;
+      },
       setTimeout(callback) {
         timers.push(callback);
         return timers.length;
+      },
+      addEventListener(type, callback) {
+        listeners.set(type, callback);
       }
     },
     URL,
@@ -188,22 +209,39 @@ function runFixture() {
   };
   context.globalThis = context;
 
+  function drainScheduledScans() {
+    while (animationFrames.length) {
+      animationFrames.shift()();
+    }
+    while (timers.length) {
+      timers.shift()();
+    }
+  }
+
   vm.runInNewContext(source, context, { filename: scriptPath });
 
-  assert.equal(reelsNav.getAttribute("data-instagram-reels-nav-hidden"), "true");
-  assert.equal(directReel.getAttribute("data-instagram-reels-nav-hidden"), null);
-  assert.equal(directPluralReel.getAttribute("data-instagram-reels-nav-hidden"), null);
-  assert.equal(pluralReelInNav.getAttribute("data-instagram-reels-nav-hidden"), null);
-  assert.equal(home.getAttribute("data-instagram-reels-nav-hidden"), null);
-  assert.equal(search.getAttribute("data-instagram-reels-nav-hidden"), null);
+  assert.equal(isHidden(reelsNav), true, "dedicated /reels/ nav entry is hidden");
+  assert.equal(isHidden(directReel), false, "direct /reel/{id} link is preserved");
+  assert.equal(isHidden(directPluralReel), false, "direct /reels/{id} link is preserved");
+  assert.equal(isHidden(pluralReelInNav), false, "direct /reels/{id} link in nav is preserved");
+  assert.equal(isHidden(home), false, "home nav remains visible");
+  assert.equal(isHidden(search), false, "search nav remains visible");
 
   const dynamicReelsNav = nav.appendChild(makeAnchor("https://www.instagram.com/reels/", "Reels"));
   context.__observer.callback();
-  while (timers.length) {
-    timers.shift()();
-  }
+  drainScheduledScans();
 
-  assert.equal(dynamicReelsNav.getAttribute("data-instagram-reels-nav-hidden"), "true");
+  assert.equal(isHidden(dynamicReelsNav), true, "dynamically inserted /reels/ nav entry is hidden");
+
+  const historyInsertedReelsNav = nav.appendChild(makeAnchor("/reels/", "Reels"));
+  assert.equal(isHidden(historyInsertedReelsNav), false, "new nav is visible before scheduled SPA scan");
+  context.window.history.pushState({}, "", "/explore/");
+  context.window.history.replaceState({}, "", "/");
+  listeners.get("popstate")();
+  assert.equal(animationFrames.length, 1, "history events coalesce into one animation-frame scan");
+  drainScheduledScans();
+
+  assert.equal(isHidden(historyInsertedReelsNav), true, "history-triggered scan hides /reels/ nav entry");
 }
 
 function assertNoBannedCapabilities() {

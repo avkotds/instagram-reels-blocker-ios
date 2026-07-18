@@ -16,7 +16,7 @@ Follow `docs/install-on-iphone.md`.
 
 - Matches only `https://instagram.com/*` and `https://www.instagram.com/*`.
 - Hides the dedicated navigation control that routes to `/reels/`.
-- Reapplies after Instagram single-page-app rerenders and client-side DOM updates.
+- Reapplies after Instagram single-page-app history changes, rerenders, and client-side DOM updates.
 - Preserves direct Reel pages and links such as `/reel/<id>/` and `/reels/<id>/`.
 - Does not collect, transmit, log, store, or sync browsing data.
 - Does not load remote code.
@@ -35,7 +35,7 @@ Run from the repository root:
 ```powershell
 node --check userscripts/instagram-hide-reels-nav.user.js
 node Tests/userscript-fixture.test.js
-Select-String -Path userscripts/instagram-hide-reels-nav.user.js -Pattern 'fetch\\(|XMLHttpRequest|sendBeacon|import\\(|@require|@connect|localStorage|sessionStorage|indexedDB|cookie|chrome\\.storage|browser\\.storage'
+Select-String -Path userscripts/instagram-hide-reels-nav.user.js -Pattern 'fetch\\(|XMLHttpRequest|sendBeacon|import\\(|@require|@connect|localStorage|sessionStorage|indexedDB|document\\.cookie|chrome\\.storage|browser\\.storage|console\\.'
 ```
 
 The `Select-String` command should return no matches.

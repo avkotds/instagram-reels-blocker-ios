@@ -25,11 +25,17 @@ Run these from Windows:
 ```powershell
 node --check userscripts/instagram-hide-reels-nav.user.js
 node Tests/userscript-fixture.test.js
-Select-String -Path userscripts/instagram-hide-reels-nav.user.js -Pattern 'fetch\\(|XMLHttpRequest|sendBeacon|import\\(|@require|@connect|localStorage|sessionStorage|indexedDB|cookie|chrome\\.storage|browser\\.storage'
+Select-String -Path userscripts/instagram-hide-reels-nav.user.js -Pattern 'fetch\\(|XMLHttpRequest|sendBeacon|import\\(|@require|@connect|localStorage|sessionStorage|indexedDB|document\\.cookie|chrome\\.storage|browser\\.storage|console\\.'
 ```
 
 The security/scope scan should return no matches.
 
 ## On-Device Acceptance
 
-Local validation proves syntax and deterministic selector behavior only. Production acceptance requires Artem to install the userscript on iPhone, allow Userscripts on Instagram, refresh Instagram in Safari, confirm the dedicated Reels navigation entry is hidden, and confirm a direct Reel URL still opens.
+On Artem's iPhone:
+
+- Userscripts extension is installed and enabled for Safari.
+- The script is enabled for Instagram.
+- `https://www.instagram.com/` loads normally in Safari.
+- The dedicated Reels navigation entry is hidden after initial load and after SPA navigation/rerenders.
+- Direct Reel URLs such as `https://www.instagram.com/reel/{id}/` and `https://www.instagram.com/reels/{id}/` still open when visited directly.

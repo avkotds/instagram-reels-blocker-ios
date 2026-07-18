@@ -15,7 +15,7 @@
   const allowedHosts = new Set(["instagram.com", "www.instagram.com"]);
   const markerAttribute = "data-instagram-reels-nav-hidden";
   const styleId = "instagram-reels-nav-hide-style";
-  const scanDelayMs = 75;
+  let scanQueued = false;
 
   if (!allowedHosts.has(window.location.hostname)) {
     return;
@@ -102,16 +102,35 @@
     }
   }
 
-  let scanTimer = 0;
   function scheduleScan() {
-    if (scanTimer) {
+    if (scanQueued) {
       return;
     }
 
-    scanTimer = window.setTimeout(() => {
-      scanTimer = 0;
+    scanQueued = true;
+    const runScan = () => {
+      scanQueued = false;
       scan();
-    }, scanDelayMs);
+    };
+
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(runScan);
+    } else {
+      window.setTimeout(runScan, 75);
+    }
+  }
+
+  function patchHistoryMethod(methodName) {
+    const original = window.history && window.history[methodName];
+    if (typeof original !== "function") {
+      return;
+    }
+
+    window.history[methodName] = function patchedHistoryMethod(...args) {
+      const result = original.apply(this, args);
+      scheduleScan();
+      return result;
+    };
   }
 
   if (document.readyState === "loading") {
@@ -129,4 +148,8 @@
       attributeFilter: ["href", "aria-label", "title", "aria-labelledby"]
     });
   }
+
+  patchHistoryMethod("pushState");
+  patchHistoryMethod("replaceState");
+  window.addEventListener("popstate", scheduleScan);
 })();

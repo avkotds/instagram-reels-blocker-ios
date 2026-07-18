@@ -11,7 +11,7 @@ Reduce Instagram Reels browsing friction on Artem's iPhone without blocking all 
 - Hide the dedicated Instagram navigation entry that routes to the Reels browsing surface at `/reels/`.
 - Cover current mobile Safari bottom navigation and desktop equivalents where the Reels navigation entry is safely identifiable.
 - Preserve direct Reel links and pages such as `/reel/<id>/` and `/reels/<id>/`.
-- Reapply after Instagram dynamic DOM mutations and single-page-app rerenders.
+- Reapply after Instagram dynamic DOM mutations, history changes, and single-page-app rerenders.
 - Avoid unbounded observer loops and visible layout instability.
 - Use conservative selectors based on href and accessible/navigation semantics, not primary `nth-child` positioning.
 
@@ -29,13 +29,15 @@ Local repository acceptance:
 
 - The installable userscript exists at `userscripts/instagram-hide-reels-nav.user.js`.
 - Syntax validation passes.
-- Fixture tests prove the dedicated `/reels/` navigation entry is hidden, a direct `/reel/<id>/` link remains usable, dynamically inserted Reels navigation is hidden, and unrelated navigation remains visible.
+- Fixture tests prove the dedicated `/reels/` navigation entry is hidden, direct `/reel/<id>/` and `/reels/<id>/` links remain usable, SPA/history-triggered scans run, dynamically inserted Reels navigation is hidden, and unrelated navigation remains visible.
 - Static scan finds no network calls, remote imports, telemetry, secrets, storage, or broad non-Instagram matches.
 
 Production acceptance:
 
 - On Artem's iPhone, Userscripts is allowed on Instagram.
 - Instagram in Safari loads with the dedicated Reels navigation entry hidden.
+- The navigation entry remains hidden after moving between Instagram tabs/pages without a full reload.
 - Direct Reel URLs still open.
+- Disabling or deleting the userscript restores the original Instagram navigation.
 
 This is friction, not enforcement. Instagram markup changes may require selector maintenance.
