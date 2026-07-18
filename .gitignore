@@ -1,0 +1,41 @@
+# Xcode and SwiftPM
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Signing and Apple account material
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.xcarchive
+*.ipa
+AuthKey_*.p8
+ExportOptions.plist
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+profiles/
+certificates/
+fastlane/.env
+fastlane/Appfile
+fastlane/Matchfile
+fastlane/Matchfile.*
+
+# macOS and Windows
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and local reports
+*.log
+readiness-*.json
+readiness-*.txt

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Instagram Reels Blocker",
+  "version": "0.1.0",
+  "description": "Hides the dedicated Instagram Reels navigation entry during active blocked windows.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://instagram.com/*"
+      ],
+      "js": [
+        "content-script.js"
+      ],
+      "css": [
+        "content-style.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "storage"
+  ]
+}
