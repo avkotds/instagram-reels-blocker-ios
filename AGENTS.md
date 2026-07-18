@@ -9,39 +9,36 @@
 
 ## Platform Boundary
 
-- Windows is the source/control environment: docs, Git, GitHub, AWS readiness checks, and non-secret planning.
-- macOS on AWS EC2 Mac is the build/signing/runtime environment: Xcode project creation, iOS Simulator, physical iPhone validation, signing, archives, and TestFlight uploads.
-- Do not run Xcode, iOS builds, signing, Simulator, or device validation on Windows, Ubuntu, or `codex-vps`.
-- Do not allocate an EC2 Mac Dedicated Host unless Artem explicitly starts the Mac execution lane.
+- This project is now a zero-cost Safari Userscripts implementation.
+- Work locally on Windows unless a future task explicitly asks otherwise.
+- Do not use AWS, Xcode, TestFlight, Apple Developer enrollment, `codex-vps`, or paid infrastructure for the active product.
 
 ## Secret Handling
 
-- Never print, store, or commit AWS secret keys, Apple credentials, signing certificates, provisioning profiles, Instagram credentials, cookies, tokens, browser data, or private TestFlight artifacts.
-- Keep all signing material outside the repo. If automation later needs paths, document env var names only.
-- `.gitignore` must continue excluding certificates, profiles, `.env*`, archives, and credentials folders.
+- Never print, store, or commit Instagram credentials, cookies, tokens, browser data, or private account data.
+- The userscript must not collect, transmit, log, store, or sync browsing data.
+- The userscript must not load remote code.
+- Keep `.gitignore` excluding secrets, credentials, and local environment files.
 
 ## Product Contract
 
-- Personal iOS 16+ app.
-- Schedules weekly blocked windows.
-- During active windows, shields the native Instagram app with FamilyControls, ManagedSettings, and DeviceActivity.
-- Keeps Instagram usable in Safari.
-- Removes only the dedicated Reels navigation entry from Instagram in Safari during active windows.
+- Personal Safari friction tool for Artem's iPhone.
+- Runs through the App Store Userscripts Safari extension.
+- Matches only `instagram.com` and `www.instagram.com`.
+- Hides the dedicated Instagram Reels navigation entry on Instagram web.
 - Preserves direct Reel links such as `/reel/...` and `/reels/<id>/...`.
-- No cross-app overlay, injection, swizzling, MDM trick, VPN interception, credential capture, or attempt to modify the native Instagram UI.
+- Does not block the native Instagram app because Artem has deleted/offloaded it.
+- No cross-app overlay, injection into native apps, MDM trick, VPN interception, credential capture, telemetry, storage, or remote code.
 
 ## Target Contract
 
-- Xcode project is created on macOS only.
-- Required bundle targets:
-  - `ReelsBlockerApp`: SwiftUI app and FamilyControls authorization flow.
-  - `ReelsBlockerDeviceActivityMonitor`: Device Activity Monitor extension that starts and ends shielding.
-  - `ReelsBlockerShieldConfiguration`: ManagedSettingsUI shield configuration extension.
-  - `ReelsBlockerSafariExtension`: Safari Web Extension that hides the dedicated Instagram Reels nav entry in Safari only.
-  - `ReelsBlockerCore`: shared Swift package/library for schedule and policy decisions.
+- Required active artifact:
+  - `userscripts/instagram-hide-reels-nav.user.js`: installable Userscripts file.
+- Required docs:
+  - `docs/install-on-iphone.md`: concise iPhone installation, acceptance, and rollback steps.
+- Historical native iOS/AWS work belongs only under `docs/archive/`.
 
 ## Done Rules
 
-- Bootstrap/docs work can be validated on Windows with Git and static file checks.
-- iOS runtime acceptance requires macOS Xcode validation and TestFlight on Artem's physical iPhone.
-- Production acceptance is TestFlight install on Artem's iPhone showing native Instagram shielded during a scheduled active window while Safari Instagram remains usable and its dedicated Reels nav entry is hidden.
+- Local acceptance requires syntax validation and focused fixture tests for the userscript.
+- Production acceptance is on-device: iPhone Safari with Userscripts enabled for Instagram shows the dedicated Reels navigation hidden while direct Reel URLs still open.

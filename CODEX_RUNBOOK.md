@@ -2,15 +2,13 @@
 
 ## Current Phase
 
-Bootstrap and environment readiness only. Do not allocate paid AWS resources, do not enroll Apple Developer Program on Artem's behalf, and do not create signing assets in this phase.
+Zero-cost Userscripts implementation. Do not allocate paid resources or reopen the native iOS lane unless Artem explicitly asks.
 
 ## Work Mode
 
-- Initial bootstrap: work directly on `main` until the first clean push.
-- After bootstrap: create a branch or worktree for every change.
-- Use Windows for source control and documentation.
-- Use AWS EC2 Mac for Xcode, iOS builds, signing, Simulator/device validation, archives, and TestFlight.
-- Do not use `codex-vps` for iOS builds.
+- Use a short-lived branch for code or doc changes.
+- Work locally on Windows for source edits, GitHub PRs, and static validation.
+- Do not use AWS, Xcode, TestFlight, Apple Developer enrollment, `codex-vps`, package installs, or paid infrastructure for the active product.
 
 ## Read First
 
@@ -18,44 +16,20 @@ Bootstrap and environment readiness only. Do not allocate paid AWS resources, do
 2. `README.md`
 3. `docs/product-contract.md`
 4. `docs/architecture.md`
-5. `docs/environment-readiness.md`
+5. `docs/install-on-iphone.md`
 
-## Bootstrap Readiness Checks
+## Validation
 
-Run these from Windows. They must not print secrets:
+Run these from Windows:
 
 ```powershell
-git --version
-gh auth status
-gh repo view avkotds/instagram-reels-blocker-ios --json nameWithOwner,visibility,defaultBranchRef,url
-aws --version
-aws sts get-caller-identity
-aws configure get region
-aws service-quotas list-service-quotas --service-code ec2 --query "Quotas[?contains(QuotaName, 'mac') || contains(QuotaName, 'Mac')].[QuotaName,Value,QuotaCode]" --output table
-ssh -V
+node --check userscripts/instagram-hide-reels-nav.user.js
+node Tests/userscript-fixture.test.js
+Select-String -Path userscripts/instagram-hide-reels-nav.user.js -Pattern 'fetch\\(|XMLHttpRequest|sendBeacon|import\\(|@require|@connect|localStorage|sessionStorage|indexedDB|cookie|chrome\\.storage|browser\\.storage'
 ```
 
-If `aws sts get-caller-identity` succeeds, report only account/user/ARN shape when needed. Never print access keys or session tokens.
+The security/scope scan should return no matches.
 
-## Mac Execution Lane
+## On-Device Acceptance
 
-Start this only after Artem confirms:
-
-- Paid Apple Developer Program enrollment is active.
-- Family Controls distribution entitlement request is approved or ready to test in development mode.
-- AWS account has EC2 Mac Dedicated Host quota and budget approval.
-- Required macOS/Xcode version is chosen.
-
-Mac lane acceptance:
-
-- Clone the private GitHub repo on EC2 Mac.
-- Create the Xcode project from the documented target layout.
-- Add capabilities and entitlements in Xcode, not by hand on Windows.
-- Run unit tests for `ReelsBlockerCore`.
-- Validate Simulator behavior where available.
-- Archive and upload to TestFlight.
-- Install on Artem's physical iPhone and verify the product contract.
-
-## Blocker Log
-
-Keep exact blockers in `docs/environment-readiness.md`. Do not bury account, entitlement, quota, or credential blockers only in chat.
+Local validation proves syntax and deterministic selector behavior only. Production acceptance requires Artem to install the userscript on iPhone, allow Userscripts on Instagram, refresh Instagram in Safari, confirm the dedicated Reels navigation entry is hidden, and confirm a direct Reel URL still opens.

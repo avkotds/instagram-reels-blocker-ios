@@ -1,49 +1,43 @@
-# Instagram Reels Blocker iOS
+# Instagram Reels Navigation Hider
 
-Personal iOS 16+ app for scheduled Instagram Reels avoidance.
+Zero-cost Safari Userscripts solution for Artem's iPhone.
 
-The app will schedule weekly blocked windows, shield the native Instagram app during those windows with Apple's Screen Time frameworks, and keep Instagram usable in Safari with only the dedicated Reels navigation entry hidden while direct Reel links still work.
+The active product is a single installable userscript that runs only on Instagram web and hides the dedicated Reels navigation entry. Direct Reel URLs remain accessible.
 
-## Status
+## Active Artifact
 
-Bootstrap repository and environment readiness. No Xcode project is committed yet because the project must be created and validated on macOS.
+- `userscripts/instagram-hide-reels-nav.user.js`
 
-## Source Of Truth
+## Install
 
-- Local control checkout: `H:\GitHub-projects\instagram-reels-blocker-ios`
-- Remote: `avkotds/instagram-reels-blocker-ios`
-- Build/signing machine: AWS EC2 Mac
-- iOS target: iOS 16+
-- Distribution path: TestFlight to Artem's physical iPhone
+Follow `docs/install-on-iphone.md`.
 
-## Key Constraints
+## Behavior
 
-- FamilyControls, ManagedSettings, ManagedSettingsUI, and DeviceActivity require Apple entitlement handling.
-- Paid Apple Developer Program enrollment is required before distribution.
-- Family Controls distribution entitlement approval is required before TestFlight/App Store distribution.
-- Xcode, signing, Simulator, device tests, archives, and TestFlight upload happen on macOS only.
-- The app must not modify the native Instagram UI. Native app behavior is limited to Apple-supported shielding.
-- Safari behavior is limited to Instagram pages opened in Safari through a Safari Web Extension.
+- Matches only `https://instagram.com/*` and `https://www.instagram.com/*`.
+- Hides the dedicated navigation control that routes to `/reels/`.
+- Reapplies after Instagram single-page-app rerenders and client-side DOM updates.
+- Preserves direct Reel pages and links such as `/reel/<id>/` and `/reels/<id>/`.
+- Does not collect, transmit, log, store, or sync browsing data.
+- Does not load remote code.
+- Uses no package manager and no runtime dependencies.
 
-## Repository Layout
+## Current Scope
 
-```text
-Package.swift
-Sources/ReelsBlockerCore/
-Tests/ReelsBlockerCoreTests/
-Targets/
-  ReelsBlockerApp/
-  ReelsBlockerDeviceActivityMonitor/
-  ReelsBlockerShieldConfiguration/
-  ReelsBlockerSafariExtension/
-docs/
+Artem has deleted/offloaded the native Instagram app and is using Instagram in iPhone Safari. The App Store Userscripts Safari extension is installed and enabled.
+
+This repository no longer tracks an active native iOS, AWS EC2 Mac, Xcode, TestFlight, Apple Developer Program, FamilyControls, ManagedSettings, DeviceActivity, or Safari Web Extension implementation. The previous paid native plan is archived in `docs/archive/native-ios-plan.md`.
+
+## Verification
+
+Run from the repository root:
+
+```powershell
+node --check userscripts/instagram-hide-reels-nav.user.js
+node Tests/userscript-fixture.test.js
+Select-String -Path userscripts/instagram-hide-reels-nav.user.js -Pattern 'fetch\\(|XMLHttpRequest|sendBeacon|import\\(|@require|@connect|localStorage|sessionStorage|indexedDB|cookie|chrome\\.storage|browser\\.storage'
 ```
 
-`ReelsBlockerCore` is a Swift package that can hold schedule and policy logic before the Xcode app exists. `Targets/` records the Xcode target contracts and Safari extension scaffold that the macOS lane will import.
+The `Select-String` command should return no matches.
 
-## References
-
-- [Family Controls](https://developer.apple.com/documentation/familycontrols)
-- [Requesting the Family Controls entitlement](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement)
-- [Device Activity](https://developer.apple.com/documentation/deviceactivity)
-- [Safari web extensions](https://developer.apple.com/documentation/safariservices/safari-web-extensions)
+Authenticated Instagram verification is not claimed from this repo. Final acceptance happens on Artem's iPhone using the steps in `docs/install-on-iphone.md`.
