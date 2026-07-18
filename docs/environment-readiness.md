@@ -19,7 +19,7 @@ Fill this table after running the bootstrap checks:
 | --- | --- | --- |
 | Local Git | Ready | `git version 2.53.0.windows.2`; repository initialization/push handled in bootstrap commit. |
 | GitHub CLI auth | Ready | `gh auth status` succeeds for active account `avkotds` with repo scope. |
-| GitHub private repo | Missing before bootstrap push | `gh repo view avkotds/instagram-reels-blocker-ios` returned repository not found before creation. |
+| GitHub private repo | Ready | `avkotds/instagram-reels-blocker-ios` exists, visibility is `PRIVATE`, default branch is `main`, and `origin/main` tracks it. |
 | AWS CLI | Blocked | `aws` command is not installed or not on Windows `PATH`. |
 | AWS account identity | Blocked | Cannot run `aws sts get-caller-identity` until AWS CLI is available and configured. |
 | AWS EC2 Mac quota visibility | Blocked | Cannot query Service Quotas until AWS CLI is available and configured. |
