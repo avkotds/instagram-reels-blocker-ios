@@ -19,12 +19,14 @@ The script also checks `window.location.hostname` at runtime and exits unless th
 
 ## Selector Strategy
 
-The script hides anchors only when both conditions are true:
+The script hides Reels anchors only when both conditions are true:
 
 - The anchor route resolves to the dedicated Reels browsing path `/reels`.
 - The anchor is in a navigation context or has an accessible name/title/text of `Reels`.
 
 Direct Reel links such as `/reel/<id>/` and `/reels/<id>/` do not match the dedicated `/reels` route and remain visible.
+
+Search/Explore anchors must meet stricter conditions: their route resolves exactly to `/explore`, their accessible name/title/text is exactly `Search` or `Explore`, and they are in a navigation context. Search inputs, search results, and direct `/explore/...` content links remain visible.
 
 ## Dynamic Updates
 

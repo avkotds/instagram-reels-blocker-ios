@@ -25,8 +25,8 @@
 - Personal Safari friction tool for Artem's iPhone.
 - Runs through the App Store Userscripts Safari extension.
 - Matches only `instagram.com` and `www.instagram.com`.
-- Hides the dedicated Instagram Reels navigation entry on Instagram web.
-- Preserves direct Reel links such as `/reel/...` and `/reels/<id>/...`.
+- Hides the dedicated Instagram Reels and Search/Explore navigation entries on Instagram web.
+- Preserves direct Reel links such as `/reel/...` and `/reels/<id>/...`, plus direct `/explore/...` content links outside navigation.
 - Does not block the native Instagram app because Artem has deleted/offloaded it.
 - No cross-app overlay, injection into native apps, MDM trick, VPN interception, credential capture, telemetry, storage, or remote code.
 
@@ -41,4 +41,4 @@
 ## Done Rules
 
 - Local acceptance requires syntax validation and focused fixture tests for the userscript.
-- Production acceptance is on-device: iPhone Safari with Userscripts enabled for Instagram shows the dedicated Reels navigation hidden while direct Reel URLs still open.
+- Production acceptance is on-device: iPhone Safari with Userscripts enabled for Instagram shows the dedicated Reels and Search/Explore navigation entries hidden while direct Reel and Explore content URLs still open.

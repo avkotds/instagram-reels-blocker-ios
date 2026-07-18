@@ -8,9 +8,9 @@ Reduce Instagram Reels browsing friction on Artem's iPhone without blocking all 
 
 - Run only through the App Store Userscripts Safari extension.
 - Match only `instagram.com` and `www.instagram.com`.
-- Hide the dedicated Instagram navigation entry that routes to the Reels browsing surface at `/reels/`.
-- Cover current mobile Safari bottom navigation and desktop equivalents where the Reels navigation entry is safely identifiable.
-- Preserve direct Reel links and pages such as `/reel/<id>/` and `/reels/<id>/`.
+- Hide the dedicated Instagram navigation entries that route to the Reels browsing surface at `/reels/` and the Search/Explore surface at `/explore/`.
+- Cover current mobile Safari bottom navigation and desktop equivalents where the Reels or Search/Explore navigation entry is safely identifiable.
+- Preserve direct Reel links and pages such as `/reel/<id>/` and `/reels/<id>/`, plus direct `/explore/...` content links outside navigation.
 - Reapply after Instagram dynamic DOM mutations, history changes, and single-page-app rerenders.
 - Avoid unbounded observer loops and visible layout instability.
 - Use conservative selectors based on href and accessible/navigation semantics, not primary `nth-child` positioning.
@@ -29,15 +29,15 @@ Local repository acceptance:
 
 - The installable userscript exists at `userscripts/instagram-hide-reels-nav.user.js`.
 - Syntax validation passes.
-- Fixture tests prove the dedicated `/reels/` navigation entry is hidden, direct `/reel/<id>/` and `/reels/<id>/` links remain usable, SPA/history-triggered scans run, dynamically inserted Reels navigation is hidden, and unrelated navigation remains visible.
+- Fixture tests prove the dedicated `/reels/` and `/explore/` navigation entries are hidden, direct `/reel/<id>/`, `/reels/<id>/`, and outside-navigation `/explore/...` links remain usable, SPA/history-triggered scans run, dynamically inserted navigation is hidden, and unrelated navigation and search inputs remain visible.
 - Static scan finds no network calls, remote imports, telemetry, secrets, storage, or broad non-Instagram matches.
 
 Production acceptance:
 
 - On Artem's iPhone, Userscripts is allowed on Instagram.
-- Instagram in Safari loads with the dedicated Reels navigation entry hidden.
-- The navigation entry remains hidden after moving between Instagram tabs/pages without a full reload.
-- Direct Reel URLs still open.
+- Instagram in Safari loads with the dedicated Reels and Search/Explore navigation entries hidden.
+- The navigation entries remain hidden after moving between Instagram tabs/pages without a full reload.
+- Direct Reel and Explore content URLs still open.
 - Disabling or deleting the userscript restores the original Instagram navigation.
 
 This is friction, not enforcement. Instagram markup changes may require selector maintenance.

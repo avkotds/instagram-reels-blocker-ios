@@ -16,21 +16,22 @@ The script only matches `https://instagram.com/*` and `https://www.instagram.com
 ## Acceptance Check
 
 1. In iPhone Safari, open Instagram home.
-2. Confirm the dedicated Reels navigation button is gone from the bottom navigation.
-3. Confirm Home, Search, Create, Notifications, Profile, and other unrelated navigation remain visible.
+2. Confirm the dedicated Reels and Search/Explore navigation buttons are gone from the bottom navigation.
+3. Confirm Home, Create, Notifications, Profile, search inputs, and other unrelated navigation remain visible.
 4. Move between Instagram pages or tabs in Safari without fully reloading the site.
-5. Confirm the Reels navigation entry stays hidden after the SPA rerender.
+5. Confirm the Reels and Search/Explore navigation entries stay hidden after the SPA rerender.
 6. Open a direct Reel URL such as `https://www.instagram.com/reel/<id>/`.
 7. Confirm the direct Reel page still opens.
 8. Open a direct Reel URL shaped like `https://www.instagram.com/reels/<id>/` if one is available.
 9. Confirm that direct `/reels/<id>` page opens.
+10. Open a direct `/explore/...` content link outside navigation and confirm it still opens.
 
 ## Removal Or Rollback
 
 1. Open Userscripts.
 2. Disable or delete `Instagram Hide Reels Navigation`.
 3. Refresh Instagram in Safari, or force quit Safari if the old page state is sticky.
-4. Confirm the original Reels navigation entry is visible again.
+4. Confirm the original Reels and Search/Explore navigation entries are visible again.
 
 You can also revoke site access in iOS Settings -> Safari -> Extensions -> Userscripts.
 

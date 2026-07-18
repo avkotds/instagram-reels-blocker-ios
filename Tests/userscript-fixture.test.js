@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const repoRoot = path.resolve(__dirname, "..");
 const scriptPath = path.join(repoRoot, "userscripts", "instagram-hide-reels-nav.user.js");
 const source = fs.readFileSync(scriptPath, "utf8");
-const markerAttribute = "data-instagram-reels-nav-hidden";
+const markerAttribute = "data-instagram-nav-entry-hidden";
 
 assert.match(source, /@match\s+https:\/\/instagram\.com\/\*/);
 assert.match(source, /@match\s+https:\/\/www\.instagram\.com\/\*/);
@@ -166,9 +166,12 @@ function runFixture() {
   const nav = document.body.appendChild(new Element("nav"));
   const home = nav.appendChild(makeAnchor("/", "Home"));
   const reelsNav = nav.appendChild(makeAnchor("/reels/", "Reels"));
-  const search = nav.appendChild(makeAnchor("/explore/", "Search"));
+  const searchNav = nav.appendChild(makeAnchor("/explore/", "Search"));
   const directReel = document.body.appendChild(makeAnchor("/reel/abc123/", "Direct Reel"));
   const directPluralReel = document.body.appendChild(makeAnchor("/reels/abc123/", "Direct Reels Link"));
+  const searchInput = document.body.appendChild(new Element("input", { type: "search", "aria-label": "Search" }));
+  const exploreContent = document.body.appendChild(makeAnchor("/explore/", "Explore"));
+  const directExplore = document.body.appendChild(makeAnchor("/explore/topics/photography/", "Explore photography"));
   const pluralReelInNav = nav.appendChild(makeAnchor("/reels/abc123/", "Reels"));
 
   const timers = [];
@@ -225,13 +228,22 @@ function runFixture() {
   assert.equal(isHidden(directPluralReel), false, "direct /reels/{id} link is preserved");
   assert.equal(isHidden(pluralReelInNav), false, "direct /reels/{id} link in nav is preserved");
   assert.equal(isHidden(home), false, "home nav remains visible");
-  assert.equal(isHidden(search), false, "search nav remains visible");
+  assert.equal(isHidden(searchNav), true, "dedicated /explore/ Search nav entry is hidden");
+  assert.equal(isHidden(searchInput), false, "search input remains visible");
+  assert.equal(isHidden(exploreContent), false, "exact /explore/ content link outside nav is preserved");
+  assert.equal(isHidden(directExplore), false, "direct /explore/{id} content link outside nav is preserved");
 
   const dynamicReelsNav = nav.appendChild(makeAnchor("https://www.instagram.com/reels/", "Reels"));
   context.__observer.callback();
   drainScheduledScans();
 
   assert.equal(isHidden(dynamicReelsNav), true, "dynamically inserted /reels/ nav entry is hidden");
+
+  const dynamicSearchNav = nav.appendChild(makeAnchor("https://www.instagram.com/explore/", "Search"));
+  context.__observer.callback();
+  drainScheduledScans();
+
+  assert.equal(isHidden(dynamicSearchNav), true, "dynamically inserted /explore/ Search nav entry is hidden");
 
   const historyInsertedReelsNav = nav.appendChild(makeAnchor("/reels/", "Reels"));
   assert.equal(isHidden(historyInsertedReelsNav), false, "new nav is visible before scheduled SPA scan");

@@ -1,20 +1,20 @@
 // ==UserScript==
 // @name         Instagram Hide Reels Navigation
 // @namespace    https://github.com/avkotds/instagram-reels-blocker-ios
-// @version      1.0.0
-// @description  Hide Instagram's dedicated Reels navigation entry while preserving direct Reel links.
+// @version      1.1.0
+// @description  Hide Instagram's dedicated Reels and Search/Explore navigation entries while preserving direct links.
 // @match        https://instagram.com/*
 // @match        https://www.instagram.com/*
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
 
-(function instagramHideReelsNavigation() {
+(function instagramHideReelsAndExploreNavigation() {
   "use strict";
 
   const allowedHosts = new Set(["instagram.com", "www.instagram.com"]);
-  const markerAttribute = "data-instagram-reels-nav-hidden";
-  const styleId = "instagram-reels-nav-hide-style";
+  const markerAttribute = "data-instagram-nav-entry-hidden";
+  const styleId = "instagram-nav-entry-hide-style";
   let scanQueued = false;
 
   if (!allowedHosts.has(window.location.hostname)) {
@@ -29,18 +29,18 @@
     return pathname;
   }
 
-  function isDedicatedReelsHref(href) {
+  function hasExactPath(href, expectedPath) {
     try {
       const url = new URL(href, window.location.href);
-      return allowedHosts.has(url.hostname) && normalizePath(url.pathname) === "/reels";
+      return allowedHosts.has(url.hostname) && normalizePath(url.pathname) === expectedPath;
     } catch {
       return false;
     }
   }
 
-  function hasReelsAccessibleName(anchor) {
+  function hasAccessibleName(anchor, acceptedNames) {
     const label = anchor.getAttribute("aria-label") || anchor.getAttribute("title") || "";
-    if (/^\s*reels\s*$/i.test(label)) {
+    if (acceptedNames.test(label)) {
       return true;
     }
 
@@ -50,12 +50,12 @@
         .split(/\s+/)
         .map((id) => document.getElementById(id)?.textContent || "")
         .join(" ");
-      if (/^\s*reels\s*$/i.test(text)) {
+      if (acceptedNames.test(text)) {
         return true;
       }
     }
 
-    return /^\s*reels\s*$/i.test(anchor.textContent || "");
+    return acceptedNames.test(anchor.textContent || "");
   }
 
   function isNavigationContext(anchor) {
@@ -63,8 +63,14 @@
   }
 
   function isDedicatedReelsNavigation(anchor) {
-    return isDedicatedReelsHref(anchor.getAttribute("href") || "") &&
-      (isNavigationContext(anchor) || hasReelsAccessibleName(anchor));
+    return hasExactPath(anchor.getAttribute("href") || "", "/reels") &&
+      (isNavigationContext(anchor) || hasAccessibleName(anchor, /^\s*reels\s*$/i));
+  }
+
+  function isDedicatedExploreNavigation(anchor) {
+    return isNavigationContext(anchor) &&
+      hasExactPath(anchor.getAttribute("href") || "", "/explore") &&
+      hasAccessibleName(anchor, /^\s*(search|explore)\s*$/i);
   }
 
   function getHideTarget(anchor) {
@@ -96,7 +102,7 @@
     }
 
     for (const anchor of document.querySelectorAll("a[href]")) {
-      if (isDedicatedReelsNavigation(anchor)) {
+      if (isDedicatedReelsNavigation(anchor) || isDedicatedExploreNavigation(anchor)) {
         getHideTarget(anchor).setAttribute(markerAttribute, "true");
       }
     }

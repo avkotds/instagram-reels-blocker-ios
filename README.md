@@ -2,7 +2,7 @@
 
 Zero-cost Safari Userscripts solution for Artem's iPhone.
 
-The active product is a single installable userscript that runs only on Instagram web and hides the dedicated Reels navigation entry. Direct Reel URLs remain accessible.
+The active product is a single installable userscript that runs only on Instagram web and hides the dedicated Reels and Search/Explore navigation entries. Direct Reel and Explore content URLs remain accessible.
 
 ## Active Artifact
 
@@ -15,9 +15,9 @@ Follow `docs/install-on-iphone.md`.
 ## Behavior
 
 - Matches only `https://instagram.com/*` and `https://www.instagram.com/*`.
-- Hides the dedicated navigation control that routes to `/reels/`.
+- Hides the dedicated navigation controls that route to `/reels/` and `/explore/`.
 - Reapplies after Instagram single-page-app history changes, rerenders, and client-side DOM updates.
-- Preserves direct Reel pages and links such as `/reel/<id>/` and `/reels/<id>/`.
+- Preserves direct Reel pages and links such as `/reel/<id>/` and `/reels/<id>/`, plus direct `/explore/...` content links outside navigation.
 - Does not collect, transmit, log, store, or sync browsing data.
 - Does not load remote code.
 - Uses no package manager and no runtime dependencies.
